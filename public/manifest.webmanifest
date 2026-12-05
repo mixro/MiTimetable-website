@@ -1,13 +1,33 @@
 {
-  "name": "MiTimetable",
+  "id": "./",
+  "name": "MiTimetable · Live teaching timetable",
   "short_name": "MiTimetable",
-  "description": "Live teaching timetable: ongoing, upcoming and completed lessons by class, lecturer and venue.",
-  "start_url": "./",
+  "description": "See what's on now, what's next and what has finished across every class, lecturer and venue.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "./#/",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f5f7",
-  "theme_color": "#007AFF",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#eef3fb",
+  "theme_color": "#eef3fb",
+  "categories": ["education", "productivity", "utilities"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "screenshot-wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Today: the sun's path and the lessons happening now" },
+    { "src": "screenshot-narrow.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Today on a phone" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "./#/", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Classes", "url": "./#/classes", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Teachers in class", "short_name": "Teaching now", "url": "./#/lecturers?show=live", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Search", "url": "./#/search", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
