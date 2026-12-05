@@ -1662,7 +1662,8 @@ a.tile:hover {
   grid-row: span 2;
   padding: 20px 22px 14px;
   gap: 0;
-  background: var(--sky), var(--glass);
+  background: var(--sky);
+  border: 1px solid var(--sun-border);
   transition: background 1s ease;
 }
 .tile-sun-time {
@@ -1673,7 +1674,8 @@ a.tile:hover {
 }
 .big-clock {
   font-size: 56px;
-  font-weight: 250;
+  font-weight: 500;
+  color: var(--sun-ink);
   letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -1696,7 +1698,8 @@ a.tile:hover {
 }
 .sun-caption {
   font-size: 13px;
-  color: var(--text-2);
+  font-weight: 500;
+  color: var(--sun-ink-2);
 }
 .sun-svg {
   width: 100%;
@@ -1706,34 +1709,34 @@ a.tile:hover {
 }
 .sun-path {
   fill: none;
-  stroke: var(--text-3);
-  stroke-opacity: 0.45;
-  stroke-width: 1.5;
-  stroke-dasharray: 2 6;
+  stroke: var(--sun-line);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
   stroke-linecap: round;
 }
 .sun-done {
   fill: none;
   stroke: url(#sun-trail);
-  stroke-width: 3;
+  stroke-width: 4;
   stroke-linecap: round;
 }
 .sun-horizon {
-  stroke: var(--sep-strong);
-  stroke-width: 1;
+  stroke: var(--sun-line);
+  stroke-width: 1.5;
 }
 .sun-tick {
-  stroke: var(--text-3);
-  stroke-opacity: 0.5;
+  stroke: var(--sun-line);
+  stroke-width: 1.5;
 }
 .sun-end {
-  fill: var(--surface);
-  stroke: var(--text-3);
-  stroke-width: 1.5;
+  fill: var(--sun-end-fill);
+  stroke: var(--sun-ink-2);
+  stroke-width: 2;
 }
 .sun-label {
   font-size: 17px;
-  fill: var(--text-2);
+  font-weight: 500;
+  fill: var(--sun-ink-2);
   font-variant-numeric: tabular-nums;
 }
 .sun-disc {
@@ -1753,41 +1756,52 @@ a.tile:hover {
 }
 
 .tile-sun {
-  --sun-core: #ffb340;
-  --sun-trail-a: #ffd27a;
-  --sun-trail-b: #ff9f0a;
-  --sun-ground: #ffcf99;
-  --sun-text: #b26100;
-  --sky: linear-gradient(180deg, rgba(255, 244, 224, 0.75), rgba(255, 255, 255, 0) 70%);
+  --sun-core: #ffa51f;
+  --sun-trail-a: #ffcb52;
+  --sun-trail-b: #f07c00;
+  --sun-text: #a14b00;
+  --sun-ink: #0b1a33;
+  --sun-ink-2: #3b4a63;
+  --sun-line: rgba(30, 50, 90, 0.35);
+  --sun-end-fill: #ffffff;
+  --sun-border: rgba(30, 60, 120, 0.12);
+  --sky: linear-gradient(180deg, #d6e8ff 0%, #eef5ff 55%, #ffffff 100%);
+}
+.tile-sun .tile-note {
+  color: var(--sun-ink-2);
 }
 .tile-sun:has(.sky-dawn) {
-  --sun-text: #c2410c;
-  --sky: linear-gradient(180deg, rgba(255, 214, 190, 0.8), rgba(255, 236, 214, 0.2) 75%);
+  --sun-text: #b23a00;
+  --sky: linear-gradient(180deg, #ffe1cc 0%, #fff3ea 55%, #ffffff 100%);
 }
 .tile-sun:has(.sky-dusk) {
-  --sun-core: #ff8a3d;
-  --sun-trail-b: #ff6b3d;
-  --sun-text: #c2410c;
-  --sky: linear-gradient(180deg, rgba(255, 196, 170, 0.75), rgba(226, 210, 245, 0.35) 80%);
+  --sun-core: #ff7a2e;
+  --sun-trail-b: #e8501a;
+  --sun-text: #b23a00;
+  --sky: linear-gradient(180deg, #ffd9c7 0%, #f3e9fb 60%, #ffffff 100%);
 }
 .tile-sun:has(.sky-night) {
-  --sun-core: #c9d1ff;
-  --sun-ground: #7d86c8;
-  --sun-text: #5b5fc7;
-  --sky: linear-gradient(180deg, rgba(64, 68, 120, 0.22), rgba(64, 68, 120, 0.04) 80%);
+  --sun-core: #9aa4f5;
+  --sun-text: #4346b8;
+  --sky: linear-gradient(180deg, #dcdffb 0%, #eff0fd 60%, #ffffff 100%);
 }
 :root[data-theme='dark'] .tile-sun {
   --sun-text: #ffc266;
-  --sky: linear-gradient(180deg, rgba(120, 86, 40, 0.3), rgba(0, 0, 0, 0) 75%);
+  --sun-ink: #f5f8ff;
+  --sun-ink-2: #b9c4da;
+  --sun-line: rgba(200, 215, 255, 0.4);
+  --sun-end-fill: #0c1426;
+  --sun-border: rgba(140, 170, 255, 0.16);
+  --sky: linear-gradient(180deg, #17345f 0%, #0f1f3d 55%, #0a1224 100%);
 }
 :root[data-theme='dark'] .tile-sun:has(.sky-dawn),
 :root[data-theme='dark'] .tile-sun:has(.sky-dusk) {
-  --sun-text: #ff9f6b;
-  --sky: linear-gradient(180deg, rgba(150, 70, 50, 0.32), rgba(80, 60, 110, 0.12) 80%);
+  --sun-text: #ffa877;
+  --sky: linear-gradient(180deg, #4a2633 0%, #2a1d3c 55%, #10132a 100%);
 }
 :root[data-theme='dark'] .tile-sun:has(.sky-night) {
-  --sun-text: #a9b0ff;
-  --sky: linear-gradient(180deg, rgba(48, 52, 110, 0.4), rgba(0, 0, 0, 0) 80%);
+  --sun-text: #b3b9ff;
+  --sky: linear-gradient(180deg, #1b2050 0%, #111535 55%, #090c1f 100%);
 }
 
 /* ---------- Responsive ---------- */

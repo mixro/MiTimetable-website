@@ -66,18 +66,13 @@ export function SunArc({ minutes, date }: { minutes: number; date: Date }) {
             <circle r="11" fill="#fff" />
             <circle r="9.5" cx="5" cy="-3" fill="#000" />
           </mask>
-          <linearGradient id="sun-ground" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="var(--sun-ground)" stopOpacity="0.5" />
-            <stop offset="1" stopColor="var(--sun-ground)" stopOpacity="0" />
-          </linearGradient>
         </defs>
 
         {/* full path, then the part already travelled */}
         <path d={pathBetween(0, 1)} className="sun-path" />
         {up && t > 0 && <path d={pathBetween(0, t)} className="sun-done" />}
 
-        {/* horizon and ground */}
-        <rect x="0" y={BASE} width={W} height={H - BASE} fill="url(#sun-ground)" />
+        {/* horizon */}
         <line x1="16" x2={W - 16} y1={BASE} y2={BASE} className="sun-horizon" />
 
         {/* solar noon */}
