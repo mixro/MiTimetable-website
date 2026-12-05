@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
-import { DAYS, LEVELS, departments, fmt, groupByCode, lessons, type Day } from '../lib/data'
-import { statusOf, useClock } from '../lib/clock'
+import { Link } from 'react-router-dom'
+import { DAYS, LEVELS, departments, fmt, groupByCode, lessons, lessonsByVenue, venues, type Day } from '../lib/data'
+import { relative, statusOf, useClock } from '../lib/clock'
+import { SunArc } from '../components/SunArc'
 import { LessonCard } from '../components/LessonCard'
-import { Empty, PageHeader, Segmented, Stat } from '../components/ui'
+import { Empty, PageHeader, Segmented } from '../components/ui'
 import { IconNow, IconSparkle } from '../components/Icons'
 
 type LevelFilter = 'all' | (typeof LEVELS)[number]
@@ -30,18 +32,71 @@ export default function Now() {
   const nextStart = upcoming[0]?.start
   const dateLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Dar_es_Salaam', day: 'numeric', month: 'long', year: 'numeric' }).format(now.date)
 
+  const freeRooms = venues.filter((v) => !(lessonsByVenue.get(v) ?? []).some((l) => l.day === now.day && l.start <= now.minutes && l.end > now.minutes))
+  const startingNext = nextStart != null ? upcoming.filter((l) => l.start === nextStart) : []
+  const dayStart = 7 * 60
+  const dayEnd = 21 * 60
+  const dayDone = Math.min(1, Math.max(0, (now.minutes - dayStart) / (dayEnd - dayStart)))
+
   return (
     <div className="page">
       <PageHeader
         eyebrow={<span className="eyebrow-now">{live ? `${now.weekday}, ${dateLabel}` : `Preview · ${now.weekday}`}</span>}
         title="Today"
-        subtitle={
-          <>
-            <span className="clock">{fmt(now.minutes)}</span> East Africa Time
-          </>
-        }
         actions={<TimeTravel />}
       />
+
+      <div className="bento">
+        <section className="tile tile-sun" aria-label="Sun and time">
+          <div className="tile-sun-time">
+            <span className="big-clock">{fmt(now.minutes)}</span>
+            <span className="tile-note">Dar es Salaam · East Africa Time</span>
+          </div>
+          <SunArc minutes={now.minutes} date={now.date} />
+        </section>
+
+        <a className="tile tile-live" href="#happening-now">
+          <span className="tile-label">In progress</span>
+          <span className="tile-value">{now.day ? ongoing.length : '—'}</span>
+          <span className="tile-note">{now.day ? (ongoing.length === 1 ? 'lesson right now' : 'lessons right now') : 'No lessons at weekends'}</span>
+        </a>
+
+        <div className="tile">
+          <span className="tile-label">Next start</span>
+          <span className="tile-value">{nextStart != null ? fmt(nextStart) : '—'}</span>
+          <span className="tile-note">
+            {nextStart != null ? `${startingNext.length} ${startingNext.length === 1 ? 'lesson begins' : 'lessons begin'} in ${relative(nextStart - now.minutes)}` : now.day ? 'Nothing else today' : 'Back on Monday'}
+          </span>
+        </div>
+
+        <Link className="tile" to="/venues">
+          <span className="tile-label">Free rooms</span>
+          <span className="tile-value">{freeRooms.length}</span>
+          <span className="tile-note">
+            of {venues.length} venues free {now.day ? 'now' : 'today'}
+          </span>
+        </Link>
+
+        <div className="tile">
+          <span className="tile-label">Teaching day</span>
+          <span className="tile-value">{Math.round(dayDone * 100)}%</span>
+          <span className="day-meter" aria-hidden="true">
+            <span style={{ width: `${dayDone * 100}%` }} />
+          </span>
+          <span className="tile-note">
+            {done.length} done · {upcoming.length} to come
+          </span>
+        </div>
+      </div>
+
+      {!live && now.day && (
+        <div className="preview-bar">
+          Showing the timetable as it would be on {now.day} at {fmt(now.minutes)}.
+          <button className="btn btn-small" onClick={goLive}>
+            Back to live
+          </button>
+        </div>
+      )}
 
       {!now.day && (
         <Empty icon={<IconSparkle size={30} />} title={`It's ${now.weekday}. No lessons on weekends.`}>
@@ -59,21 +114,6 @@ export default function Now() {
 
       {now.day && (
         <>
-          {!live && (
-            <div className="preview-bar">
-              Showing the timetable as it would be on {now.day} at {fmt(now.minutes)}.
-              <button className="btn btn-small" onClick={goLive}>
-                Back to live
-              </button>
-            </div>
-          )}
-          <div className="stats">
-            <Stat tone="green" value={ongoing.length} label="In progress" />
-            <Stat value={upcoming.length} label="Still to come today" />
-            <Stat value={done.length} label="Finished today" />
-            <Stat value={nextStart != null ? fmt(nextStart) : '—'} label="Next start time" />
-          </div>
-
           <div className="filters">
             <Segmented<LevelFilter>
               label="Level"
@@ -97,7 +137,7 @@ export default function Now() {
           </div>
 
           <section>
-            <h2 className="section-title">
+            <h2 className="section-title" id="happening-now">
               Happening now <span className="count">{ongoing.length}</span>
             </h2>
             {ongoing.length ? (
