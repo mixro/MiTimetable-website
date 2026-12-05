@@ -64,7 +64,10 @@ function ThemeMenu() {
 function Shell() {
   const loc = useLocation()
   const navigate = useNavigate()
-  useEffect(() => window.scrollTo({ top: 0 }), [loc.pathname])
+  useEffect(() => {
+    // Braces matter: newer Chrome returns a Promise from scrollTo, and React treats an effect's return value as its clean-up.
+    window.scrollTo({ top: 0 })
+  }, [loc.pathname])
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
