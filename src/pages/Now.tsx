@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DAYS, LEVELS, departments, fmt, groupByCode, lessons, lessonsByVenue, venues, type Day } from '../lib/data'
+import { DAYS, LEVELS, departments, fmt, groupByCode, initials, lessons, lessonsByVenue, slug, venueLabel, venues, type Day } from '../lib/data'
 import { relative, statusOf, useClock } from '../lib/clock'
 import { SunArc } from '../components/SunArc'
 import { LessonCard } from '../components/LessonCard'
@@ -32,6 +32,11 @@ export default function Now() {
   const nextStart = upcoming[0]?.start
   const dateLabel = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Dar_es_Salaam', day: 'numeric', month: 'long', year: 'numeric' }).format(now.date)
 
+  const teaching = (() => {
+    const seen = new Map<string, (typeof ongoing)[number]>()
+    for (const l of ongoing) for (const n of l.lecturers) if (!seen.has(n)) seen.set(n, l)
+    return [...seen].map(([name, lesson]) => ({ name, lesson })).sort((a, b) => a.lesson.end - b.lesson.end || a.name.localeCompare(b.name))
+  })()
   const freeRooms = venues.filter((v) => !(lessonsByVenue.get(v) ?? []).some((l) => l.day === now.day && l.start <= now.minutes && l.end > now.minutes))
   const startingNext = nextStart != null ? upcoming.filter((l) => l.start === nextStart) : []
   const dayStart = 7 * 60
@@ -87,6 +92,32 @@ export default function Now() {
             {done.length} done · {upcoming.length} to come
           </span>
         </div>
+
+        <section className="tile tile-wide tile-teachers" aria-label="Teachers in class">
+          <div className="tile-head">
+            <span className="tile-label">Teachers in class</span>
+            <Link className="tile-link" to="/lecturers?show=live">
+              See all {teaching.length}
+            </Link>
+          </div>
+          {teaching.length === 0 ? (
+            <span className="tile-note">{now.day ? 'Nobody is teaching right now.' : 'No lessons at weekends.'}</span>
+          ) : (
+            <div className="teacher-strip">
+              {teaching.slice(0, 12).map(({ name, lesson }) => (
+                <Link key={name} className="teacher" to={`/lecturers/${slug(name)}`}>
+                  <span className="avatar avatar-live">{initials(name)}</span>
+                  <span className="teacher-text">
+                    <span className="teacher-name">{name}</span>
+                    <span className="teacher-meta">
+                      {venueLabel(lesson.venue) || lesson.groups[0]} · until {fmt(lesson.end)}
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
 
       {!live && now.day && (
