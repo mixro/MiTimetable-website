@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { DAYS, groups, initials, lecturers, lessons, lessonsByGroup, lessonsByLecturer, lessonsByVenue, slug, venueLabel, venues, type Lesson } from '../lib/data'
 import { LessonCard } from '../components/LessonCard'
-import { Empty, ListRow, PageHeader, SearchField, Segmented } from '../components/ui'
+import { Empty, ListRow, PageHeader, SearchField, Segmented, ClassBadge } from '../components/ui'
 import { IconDoor, IconSearch } from '../components/Icons'
 
 type Scope = 'all' | 'lecturer' | 'course' | 'venue' | 'class'
@@ -79,7 +79,7 @@ export default function Search() {
               </h2>
               <div className="list card">
                 {res.cls.slice(0, 8).map((g) => (
-                  <ListRow key={g.code} to={`/classes/${slug(g.code)}`} leading={<span className="tag">{g.programme.slice(0, 4)}</span>} title={g.code} detail={`${g.programmeName} · ${lessonsByGroup.get(g.code)?.length ?? 0} lessons`} />
+                  <ListRow key={g.code} to={`/classes/${slug(g.code)}`} leading={<ClassBadge group={g} />} title={g.code} detail={`${g.programmeName} · ${lessonsByGroup.get(g.code)?.length ?? 0} lessons`} />
                 ))}
               </div>
             </section>

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { ClockProvider } from './lib/clock'
+import { ClockProvider, useClock } from './lib/clock'
+import { fmt } from './lib/data'
+import { Segmented } from './components/ui'
 import { ThemeProvider, useTheme, type ThemePref } from './lib/theme'
-import { IconAuto, IconClasses, IconInfo, IconLecturer, IconMoon, IconNow, IconSearch, IconSun, IconVenue, Logo } from './components/Icons'
+import { IconAuto, IconBack, IconChevron, IconClasses, IconInfo, IconLecturer, IconMoon, IconNow, IconSearch, IconSun, IconVenue, Logo } from './components/Icons'
 import Now from './pages/Now'
 import { ClassDetail, Classes } from './pages/Classes'
 import { LecturerDetail, Lecturers } from './pages/Lecturers'
@@ -18,50 +20,72 @@ const NAV = [
   { to: '/search', label: 'Search', icon: IconSearch },
 ]
 
-function ThemeMenu() {
-  const { pref, setPref, resolved } = useTheme()
-  const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [])
-  const opts: { v: ThemePref; label: string; Icon: typeof IconSun }[] = [
-    { v: 'system', label: 'Automatic', Icon: IconAuto },
-    { v: 'light', label: 'Light', Icon: IconSun },
-    { v: 'dark', label: 'Dark', Icon: IconMoon },
-  ]
-  const Current = resolved === 'dark' ? IconMoon : IconSun
+function SidebarClock() {
+  const { now, live, goLive } = useClock()
   return (
-    <div className="theme-menu" ref={ref}>
-      <button className="icon-btn" aria-label="Appearance" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Current size={19} />
-      </button>
-      {open && (
-        <div className="menu glass-strong" role="menu">
-          {opts.map(({ v, label, Icon }) => (
-            <button
-              key={v}
-              role="menuitemradio"
-              aria-checked={pref === v}
-              className={pref === v ? 'active' : ''}
-              onClick={() => {
-                setPref(v)
-                setOpen(false)
-              }}
-            >
-              <Icon size={17} /> {label}
-              {pref === v && <span className="tick">✓</span>}
-            </button>
-          ))}
-        </div>
-      )}
+    <div className="sidebar-clock">
+      <span className="sidebar-clock-day">{live ? now.weekday : `Preview · ${now.weekday}`}</span>
+      <span className="sidebar-clock-time">{fmt(now.minutes)}</span>
+      {live ? <span className="sidebar-clock-note">East Africa Time</span> : <button className="link-btn" onClick={goLive}>Back to live</button>}
     </div>
   )
 }
 
+function ThemeSwitch() {
+  const { pref, setPref } = useTheme()
+  return (
+    <Segmented<ThemePref>
+      label="Appearance"
+      value={pref}
+      onChange={setPref}
+      options={[
+        { value: 'system', label: <><IconAuto size={15} /><span className="sr-only">Automatic</span></> },
+        { value: 'light', label: <><IconSun size={15} /><span className="sr-only">Light</span></> },
+        { value: 'dark', label: <><IconMoon size={15} /><span className="sr-only">Dark</span></> },
+      ]}
+    />
+  )
+}
+
+function ThemeCycle() {
+  const { pref, setPref } = useTheme()
+  const order: ThemePref[] = ['system', 'light', 'dark']
+  const next = order[(order.indexOf(pref) + 1) % order.length]
+  const Icon = pref === 'dark' ? IconMoon : pref === 'light' ? IconSun : IconAuto
+  const name = { system: 'Automatic', light: 'Light', dark: 'Dark' }
+  return (
+    <button className="round-btn" onClick={() => setPref(next)} aria-label={`Appearance: ${name[pref]}. Switch to ${name[next]}`} title={`Appearance: ${name[pref]}`}>
+      <Icon size={18} />
+    </button>
+  )
+}
+
+const GROUPS = [
+  {
+    label: 'Overview',
+    items: [
+      { to: '/', label: 'Today', icon: IconNow, end: true },
+      { to: '/search', label: 'Search', icon: IconSearch, end: false },
+    ],
+  },
+  {
+    label: 'Timetable',
+    items: [
+      { to: '/classes', label: 'Classes', icon: IconClasses, end: false },
+      { to: '/lecturers', label: 'Lecturers', icon: IconLecturer, end: false },
+      { to: '/venues', label: 'Venues', icon: IconVenue, end: false },
+    ],
+  },
+  { label: 'More', items: [{ to: '/about', label: 'About', icon: IconInfo, end: false }] },
+]
+
 function Shell() {
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('mitimetable-sidebar') === 'collapsed')
+  const toggleCollapsed = () =>
+    setCollapsed((c) => {
+      localStorage.setItem('mitimetable-sidebar', c ? 'open' : 'collapsed')
+      return !c
+    })
   const loc = useLocation()
   const navigate = useNavigate()
   useEffect(() => {
@@ -79,30 +103,46 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate])
   return (
-    <>
-      <header className="topbar glass-bar">
-        <div className="topbar-inner">
+    <div className={`app ${collapsed ? 'sidebar-collapsed' : ''}`}>
+      <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Sidebar">
+        <div className="sidebar-top">
           <NavLink to="/" className="brand" aria-label="MiTimetable home">
-            <Logo size={28} />
-            <span>MiTimetable</span>
+            <Logo size={30} />
+            <span className="brand-name">MiTimetable</span>
           </NavLink>
-          <nav className="topnav" aria-label="Main">
-            {NAV.map(({ to, label, end }) => (
-              <NavLink key={to} to={to} end={end}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="topbar-actions">
-            <NavLink to="/search" className="icon-btn search-shortcut" aria-label="Search (Ctrl+K)">
-              <IconSearch size={19} />
-              <kbd>⌘K</kbd>
-            </NavLink>
-            <ThemeMenu />
-            <NavLink to="/about" className="icon-btn" aria-label="About">
-              <IconInfo size={19} />
-            </NavLink>
-          </div>
+          <button className="collapse-btn" onClick={toggleCollapsed} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand' : 'Collapse'}>
+            {collapsed ? <IconChevron size={16} /> : <IconBack size={16} />}
+          </button>
+        </div>
+        <nav className="sidebar-nav" aria-label="Main">
+          {GROUPS.map((g, gi) => (
+            <div key={g.label} className="sidebar-group">
+              {gi > 0 && <span className="sidebar-divider" aria-hidden="true" />}
+              <p className="sidebar-heading">{g.label}</p>
+              {g.items.map(({ to, label, icon: Icon, end }) => (
+                <NavLink key={to} to={to} end={end} title={collapsed ? label : undefined}>
+                  <Icon size={20} />
+                  <span className="nav-label">{label}</span>
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          {!collapsed && <SidebarClock />}
+          {collapsed ? <ThemeCycle /> : <ThemeSwitch />}
+        </div>
+      </aside>
+      <header className="topbar">
+        <NavLink to="/" className="brand" aria-label="MiTimetable home">
+          <Logo size={28} />
+          <span className="brand-name">MiTimetable</span>
+        </NavLink>
+        <div className="topbar-actions">
+          <ThemeCycle />
+          <NavLink to="/about" className="round-btn" aria-label="About">
+            <IconInfo size={18} />
+          </NavLink>
         </div>
       </header>
       <main>
@@ -119,7 +159,7 @@ function Shell() {
           <Route path="*" element={<Now />} />
         </Routes>
         <footer className="footer">
-          <Logo size={18} /> MiTimetable · Teaching Timetable 2026-2027, Semester I · Preview data, confirm against the official PDF
+          <span>Teaching Timetable 2026–2027, Semester I</span><span>Preview data. Confirm against the official PDF.</span>
         </footer>
       </main>
       <nav className="tabbar glass-bar" aria-label="Main">
@@ -130,7 +170,7 @@ function Shell() {
           </NavLink>
         ))}
       </nav>
-    </>
+    </div>
   )
 }
 

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { IconBack, IconChevron } from './Icons'
+import { familyOf, type Group } from '../lib/data'
 
 export function PageHeader({ eyebrow, title, subtitle, back, actions }: { eyebrow?: ReactNode; title: ReactNode; subtitle?: ReactNode; back?: { to: string; label: string }; actions?: ReactNode }) {
   return (
@@ -83,5 +84,14 @@ export function SearchField({ value, onChange, placeholder, autoFocus }: { value
         </button>
       )}
     </label>
+  )
+}
+
+export function ClassBadge({ group }: { group: Group }) {
+  const f = familyOf(group)
+  return (
+    <span className="class-badge" style={{ ['--hue' as string]: f.hue }} title={f.name}>
+      {group.programme}
+    </span>
   )
 }

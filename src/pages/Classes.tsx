@@ -2,54 +2,110 @@ import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { LEVELS, groupByCode, groups, hoursOf, lessonsByGroup, slug, venueLabel } from '../lib/data'
 import { statusOf, useClock } from '../lib/clock'
-import { Empty, ListRow, PageHeader, SearchField, Segmented } from '../components/ui'
+import { ClassBadge, Empty, ListRow, PageHeader, SearchField, Segmented } from '../components/ui'
 import { DayPlan, WeekGrid } from '../components/Week'
 import { LessonCard } from '../components/LessonCard'
-import { IconClasses, IconSearch } from '../components/Icons'
+import { IconChevron, IconClasses, IconSearch } from '../components/Icons'
+
+const CLOSED_KEY = 'mitimetable-closed-levels'
 
 export function Classes() {
   const [q, setQ] = useState('')
-  const { now } = useClock()
-  const filtered = groups.filter((g) => {
-    const s = q.trim().toLowerCase()
-    return !s || g.code.toLowerCase().includes(s) || g.programmeName.toLowerCase().includes(s) || g.level.toLowerCase().includes(s)
+  const [show, setShow] = useState<'all' | 'ongoing'>('all')
+  const [closed, setClosed] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]')
+    } catch {
+      return []
+    }
   })
+  const { now } = useClock()
+
+  const ongoing = useMemo(() => {
+    const map = new Map<string, boolean>()
+    for (const g of groups) map.set(g.code, (lessonsByGroup.get(g.code) ?? []).some((l) => statusOf(l, now) === 'ongoing'))
+    return map
+  }, [now])
+  const liveCount = [...ongoing.values()].filter(Boolean).length
+
+  const s = q.trim().toLowerCase()
+  const filtered = groups.filter(
+    (g) => (show === 'all' || ongoing.get(g.code)) && (!s || g.code.toLowerCase().includes(s) || g.programmeName.toLowerCase().includes(s) || g.level.toLowerCase().includes(s)),
+  )
+
+  const toggle = (level: string) => {
+    setClosed((c) => {
+      const next = c.includes(level) ? c.filter((x) => x !== level) : [...c, level]
+      localStorage.setItem(CLOSED_KEY, JSON.stringify(next))
+      return next
+    })
+  }
+
   return (
     <div className="page">
       <PageHeader eyebrow={`${groups.length} classes`} title="Classes" subtitle="Open any class to see its week, today's lessons and what is on now." />
-      <SearchField value={q} onChange={setQ} placeholder="Search classes, e.g. BENG23CE-1 or Civil" />
-      {filtered.length === 0 && <Empty icon={<IconSearch size={28} />} title="No class matches that search" />}
+      <div className="toolbar">
+        <SearchField value={q} onChange={setQ} placeholder="Search classes, e.g. BENG23CE-1 or Civil" />
+        <Segmented
+          label="Show"
+          value={show}
+          onChange={setShow}
+          options={[
+            { value: 'all', label: 'All classes' },
+            { value: 'ongoing', label: `In class now · ${liveCount}` },
+          ]}
+        />
+      </div>
+      {filtered.length === 0 &&
+        (show === 'ongoing' && !s ? (
+          <Empty icon={<IconClasses size={28} />} title="No class is in a lesson right now" />
+        ) : (
+          <Empty icon={<IconSearch size={28} />} title="No class matches that search" />
+        ))}
       {LEVELS.map((level) => {
         const list = filtered.filter((g) => g.level === level)
         if (!list.length) return null
+        const open = !closed.includes(level) || !!s
+        const live = list.filter((g) => ongoing.get(g.code)).length
         return (
-          <section key={level}>
-            <h2 className="section-title">
-              {level} <span className="count">{list.length}</span>
-            </h2>
-            <div className="list card">
-              {list.map((g) => {
-                const ls = lessonsByGroup.get(g.code) ?? []
-                const on = ls.find((l) => statusOf(l, now) === 'ongoing')
-                return (
-                  <ListRow
-                    key={g.code}
-                    to={`/classes/${slug(g.code)}`}
-                    leading={<span className="tag">{g.programme.slice(0, 4)}</span>}
-                    title={g.code}
-                    detail={`${g.programmeName}${g.intake ? ` · intake ${g.intake}` : ''}${g.stream ? ` · stream ${g.stream}` : ''}`}
-                    trailing={on ? <span className="live-label"><i />In class</span> : <span className="muted small">{ls.length} lessons</span>}
-                  />
-                )
-              })}
-            </div>
+          <section key={level} className={`level ${open ? 'open' : ''}`}>
+            <button type="button" className="level-head" aria-expanded={open} onClick={() => toggle(level)}>
+              <span className="level-name">{level}</span>
+              <span className="level-meta">
+                {list.length} {list.length === 1 ? 'class' : 'classes'}
+                {live > 0 && show === 'all' && (
+                  <span className="live-label">
+                    <i />
+                    {live} in class
+                  </span>
+                )}
+              </span>
+              <IconChevron size={18} className="level-chevron" />
+            </button>
+            {open && (
+              <div className="list card">
+                {list.map((g) => {
+                  const ls = lessonsByGroup.get(g.code) ?? []
+                  const on = ls.find((l) => statusOf(l, now) === 'ongoing')
+                  return (
+                    <ListRow
+                      key={g.code}
+                      to={`/classes/${slug(g.code)}`}
+                      leading={<ClassBadge group={g} />}
+                      title={g.code}
+                      detail={on ? `${on.course} · ${venueLabel(on.venue) || 'venue not listed'}` : `${g.programmeName}${g.intake ? ` · intake ${g.intake}` : ''}${g.stream ? ` · stream ${g.stream}` : ''}`}
+                      trailing={on ? <span className="live-label"><i />In class</span> : <span className="muted small">{ls.length} lessons</span>}
+                    />
+                  )
+                })}
+              </div>
+            )}
           </section>
         )
       })}
     </div>
   )
 }
-
 export function ClassDetail() {
   const { code = '' } = useParams()
   const g = groupByCode.get(code)

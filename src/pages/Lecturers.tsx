@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { DAYS, fmt, hoursOf, initials, lecturers, lessonsByLecturer, slug, venueLabel } from '../lib/data'
-import { statusOf, useClock } from '../lib/clock'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { DAYS, type Lesson, fmt, hoursOf, initials, lecturers, lessonsByLecturer, slug, venueLabel } from '../lib/data'
+import { relative, statusOf, useClock } from '../lib/clock'
 import { Empty, ListRow, PageHeader, SearchField, Segmented, Stat } from '../components/ui'
 import { DayPlan, WeekGrid } from '../components/Week'
 import { LessonCard } from '../components/LessonCard'
@@ -10,29 +10,71 @@ import { Missing } from './Classes'
 
 export function Lecturers() {
   const [q, setQ] = useState('')
+  const [params, setParams] = useSearchParams()
+  const show = params.get('show') === 'live' ? 'live' : 'all'
+  const setShow = (v: 'all' | 'live') => setParams(v === 'live' ? { show: 'live' } : {}, { replace: true })
   const { now } = useClock()
+  const teaching = useMemo(() => {
+    const map = new Map<string, Lesson>()
+    for (const n of lecturers) {
+      const on = (lessonsByLecturer.get(n) ?? []).find((l) => statusOf(l, now) === 'ongoing')
+      if (on) map.set(n, on)
+    }
+    return map
+  }, [now])
   const s = q.trim().toLowerCase()
-  const list = lecturers.filter((n) => !s || n.toLowerCase().includes(s))
+  const list = lecturers.filter((n) => (show === 'all' || teaching.has(n)) && (!s || n.toLowerCase().includes(s)))
   return (
     <div className="page">
-      <PageHeader eyebrow={`${lecturers.length} lecturers`} title="Lecturers" subtitle="Search a lecturer to see every lesson they teach, across all classes." />
-      <SearchField value={q} onChange={setQ} placeholder="Search lecturers by name" />
+      <PageHeader eyebrow={`${lecturers.length} lecturers`} title="Lecturers" subtitle="Search a lecturer to see every lesson they teach, across all classes, or see who is teaching right now." />
+      <div className="toolbar">
+        <SearchField value={q} onChange={setQ} placeholder="Search lecturers by name" />
+        <Segmented
+          label="Show"
+          value={show}
+          onChange={setShow}
+          options={[
+            { value: 'all', label: 'All lecturers' },
+            { value: 'live', label: `In class now · ${teaching.size}` },
+          ]}
+        />
+      </div>
       {list.length === 0 ? (
-        <Empty icon={<IconSearch size={28} />} title="No lecturer matches that name" />
+        show === 'live' && !s ? (
+          <Empty icon={<IconNow size={28} />} title="No lecturer is teaching right now">
+            {now.day ? 'Check back when the next lesson starts.' : 'There are no lessons at weekends.'}
+          </Empty>
+        ) : (
+          <Empty icon={<IconSearch size={28} />} title="No lecturer matches that name" />
+        )
       ) : (
         <div className="list card">
           {list.map((n) => {
             const ls = lessonsByLecturer.get(n) ?? []
-            const on = ls.find((l) => statusOf(l, now) === 'ongoing')
+            const on = teaching.get(n)
             const classes = new Set(ls.flatMap((l) => l.groups))
             return (
               <ListRow
                 key={n}
                 to={`/lecturers/${slug(n)}`}
-                leading={<span className="avatar">{initials(n)}</span>}
+                leading={<span className={`avatar ${on ? 'avatar-live' : ''}`}>{initials(n)}</span>}
                 title={n}
-                detail={`${ls.length} lessons · ${classes.size} ${classes.size === 1 ? 'class' : 'classes'} · ${hoursOf(ls)} h/week`}
-                trailing={on ? <span className="live-label"><i />Teaching</span> : undefined}
+                detail={
+                  on && show === 'live'
+                    ? [on.course, venueLabel(on.venue) || 'venue not listed', on.groups.join(', ')].join(' · ')
+                    : `${ls.length} lessons · ${classes.size} ${classes.size === 1 ? 'class' : 'classes'} · ${hoursOf(ls)} h/week`
+                }
+                trailing={
+                  on ? (
+                    <span className="live-stack">
+                      <span className="live-label">
+                        <i />
+                        Teaching
+                      </span>
+                      {show === 'live' && <span className="muted small">{relative(on.end - now.minutes)} left</span>}
+                    </span>
+                  ) : undefined
+                }
               />
             )
           })}

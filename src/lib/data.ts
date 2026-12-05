@@ -72,6 +72,22 @@ const PROGRAMMES: Record<string, string> = {
   FST: 'Food Science and Technology',
 }
 
+// Department families used to colour class badges. Hue is an HSL angle.
+const FAMILIES: { name: string; hue: number; codes: string[] }[] = [
+  { name: 'Civil and Mining', hue: 28, codes: ['CE', 'MNE', 'OG'] },
+  { name: 'Electrical and Energy', hue: 45, codes: ['EE', 'ERE'] },
+  { name: 'Electronics and Telecom', hue: 275, codes: ['ETE'] },
+  { name: 'Computing and IT', hue: 212, codes: ['COE', 'IT', 'BIT', 'CST'] },
+  { name: 'Mechanical and Automotive', hue: 0, codes: ['ME', 'AUTO', 'MFT'] },
+  { name: 'Biomedical', hue: 330, codes: ['BEBE', 'BEE'] },
+  { name: 'Science and Laboratory', hue: 145, codes: ['LS', 'SLT', 'FST'] },
+]
+
+export function familyOf(g: Group) {
+  if (g.level === 'Masters') return { name: 'Masters', hue: 245 }
+  return FAMILIES.find((f) => f.codes.includes(g.programme)) ?? { name: 'Other', hue: 190 }
+}
+
 export const LEVELS = ['Ordinary Diploma', 'Bachelor of Engineering', 'Bachelor of Technology', 'Masters'] as const
 
 export function decodeGroup(code: string): Group {
