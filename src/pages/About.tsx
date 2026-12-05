@@ -8,7 +8,7 @@ export default function About() {
   return (
     <div className="page narrow">
       <PageHeader eyebrow="About" title="MiTimetable" subtitle="A live view of the teaching timetable, built from the official PDF." />
-      <section className="glass card-pad about-hero">
+      <section className="card card-pad about-hero">
         <Logo size={64} />
         <div>
           <h2>{SOURCE.title}</h2>
@@ -18,12 +18,12 @@ export default function About() {
         </div>
       </section>
       <div className="stats">
-        <div className="stat glass"><span className="stat-value">{groups.length}</span><span className="stat-label">Classes</span></div>
-        <div className="stat glass"><span className="stat-value">{lessons.length}</span><span className="stat-label">Weekly lessons</span></div>
-        <div className="stat glass"><span className="stat-value">{lecturers.length}</span><span className="stat-label">Lecturers</span></div>
-        <div className="stat glass"><span className="stat-value">{venues.length}</span><span className="stat-label">Venues</span></div>
+        <div className="stat"><span className="stat-value">{groups.length}</span><span className="stat-label">Classes</span></div>
+        <div className="stat"><span className="stat-value">{lessons.length}</span><span className="stat-label">Weekly lessons</span></div>
+        <div className="stat"><span className="stat-value">{lecturers.length}</span><span className="stat-label">Lecturers</span></div>
+        <div className="stat"><span className="stat-value">{venues.length}</span><span className="stat-label">Venues</span></div>
       </div>
-      <section className="glass card-pad">
+      <section className="card card-pad">
         <h2 className="section-title">Appearance</h2>
         <Segmented<ThemePref>
           label="Theme"
@@ -36,7 +36,7 @@ export default function About() {
           ]}
         />
       </section>
-      <section className="glass card-pad notice">
+      <section className="card card-pad notice">
         <h2 className="section-title">About this data</h2>
         <p>
           This preview was built from a plain-text copy of the timetable PDF. That copy loses the table layout, so some days, times, lecturers and venues may be

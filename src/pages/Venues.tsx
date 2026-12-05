@@ -34,7 +34,7 @@ export function Venues() {
       <SearchField value={q} onChange={setQ} placeholder="Search venues, e.g. TT3-1 or lab" />
       {tab === 'free' ? (
         <>
-          <div className="finder glass">
+          <div className="finder card">
             <label>
               Day
               <select value={day} onChange={(e) => setDay(e.target.value as Day)}>
@@ -59,7 +59,7 @@ export function Venues() {
           </div>
           <div className="venue-grid">
             {free.map((v) => (
-              <a key={v} href={`#/venues/${slug(v)}`} className="venue-tile glass">
+              <a key={v} href={`#/venues/${slug(v)}`} className="venue-tile">
                 <IconDoor size={20} />
                 <strong>{venueLabel(v)}</strong>
                 <span>{venueFamily(v)}</span>
@@ -78,7 +78,7 @@ export function Venues() {
                 <h2 className="section-title">
                   {f} <span className="count">{vs.length}</span>
                 </h2>
-                <div className="list glass">
+                <div className="list card">
                   {vs.map((v) => {
                     const ls = lessonsByVenue.get(v) ?? []
                     const on = ls.find((l) => statusOf(l, now) === 'ongoing')
@@ -86,10 +86,10 @@ export function Venues() {
                       <ListRow
                         key={v}
                         to={`/venues/${slug(v)}`}
-                        leading={<span className="avatar avatar-square"><IconDoor size={18} /></span>}
+                        leading={<span className="tag-icon"><IconDoor size={18} /></span>}
                         title={venueLabel(v)}
                         detail={on ? `${on.course} · until ${fmt(on.end)}` : `${ls.length} lessons a week · ${Math.round((hoursOf(ls) / TEACHING_HOURS) * 100)}% used`}
-                        trailing={now.day ? on ? <span className="badge badge-live"><i />In use</span> : <span className="badge badge-free">Free</span> : undefined}
+                        trailing={now.day ? on ? <span className="live-label"><i />In use</span> : <span className="muted small">Free</span> : undefined}
                       />
                     )
                   })}
@@ -128,7 +128,7 @@ export function VenueDetail() {
       </div>
       {current && (
         <section>
-          <h2 className="section-title"><span className="live-dot" /> In this room now</h2>
+          <h2 className="section-title">In this room now</h2>
           <LessonCard lesson={current} show={['groups', 'lecturer']} />
         </section>
       )}

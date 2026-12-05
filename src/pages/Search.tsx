@@ -65,7 +65,7 @@ export default function Search() {
               <h2 className="section-title">
                 Lecturers <span className="count">{res.lect.length}</span>
               </h2>
-              <div className="list glass">
+              <div className="list card">
                 {res.lect.slice(0, 8).map((n) => (
                   <ListRow key={n} to={`/lecturers/${slug(n)}`} leading={<span className="avatar">{initials(n)}</span>} title={n} detail={`${lessonsByLecturer.get(n)?.length ?? 0} lessons`} />
                 ))}
@@ -77,9 +77,9 @@ export default function Search() {
               <h2 className="section-title">
                 Classes <span className="count">{res.cls.length}</span>
               </h2>
-              <div className="list glass">
+              <div className="list card">
                 {res.cls.slice(0, 8).map((g) => (
-                  <ListRow key={g.code} to={`/classes/${slug(g.code)}`} leading={<span className="avatar avatar-square">{g.programme.slice(0, 4)}</span>} title={g.code} detail={`${g.programmeName} · ${lessonsByGroup.get(g.code)?.length ?? 0} lessons`} />
+                  <ListRow key={g.code} to={`/classes/${slug(g.code)}`} leading={<span className="tag">{g.programme.slice(0, 4)}</span>} title={g.code} detail={`${g.programmeName} · ${lessonsByGroup.get(g.code)?.length ?? 0} lessons`} />
                 ))}
               </div>
             </section>
@@ -89,9 +89,9 @@ export default function Search() {
               <h2 className="section-title">
                 Venues <span className="count">{res.ven.length}</span>
               </h2>
-              <div className="list glass">
+              <div className="list card">
                 {res.ven.slice(0, 8).map((v) => (
-                  <ListRow key={v} to={`/venues/${slug(v)}`} leading={<span className="avatar avatar-square"><IconDoor size={18} /></span>} title={venueLabel(v)} detail={`${lessonsByVenue.get(v)?.length ?? 0} lessons a week`} />
+                  <ListRow key={v} to={`/venues/${slug(v)}`} leading={<span className="tag-icon"><IconDoor size={18} /></span>} title={venueLabel(v)} detail={`${lessonsByVenue.get(v)?.length ?? 0} lessons a week`} />
                 ))}
               </div>
             </section>
@@ -107,7 +107,7 @@ export default function Search() {
                 return (
                   <div key={d} className="lesson-group">
                     <h3 className="day-title">{d}</h3>
-                    <div className="lesson-grid">
+                    <div className="rows">
                       {ls.slice(0, 60).map((l) => (
                         <LessonCard key={l.id} lesson={l} />
                       ))}

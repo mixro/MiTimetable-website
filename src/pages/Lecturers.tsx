@@ -20,7 +20,7 @@ export function Lecturers() {
       {list.length === 0 ? (
         <Empty icon={<IconSearch size={28} />} title="No lecturer matches that name" />
       ) : (
-        <div className="list glass">
+        <div className="list card">
           {list.map((n) => {
             const ls = lessonsByLecturer.get(n) ?? []
             const on = ls.find((l) => statusOf(l, now) === 'ongoing')
@@ -32,7 +32,7 @@ export function Lecturers() {
                 leading={<span className="avatar">{initials(n)}</span>}
                 title={n}
                 detail={`${ls.length} lessons · ${classes.size} ${classes.size === 1 ? 'class' : 'classes'} · ${hoursOf(ls)} h/week`}
-                trailing={on ? <span className="badge badge-live"><i />Teaching</span> : undefined}
+                trailing={on ? <span className="live-label"><i />Teaching</span> : undefined}
               />
             )
           })}
@@ -84,7 +84,7 @@ export function LecturerDetail() {
       </div>
       {current && (
         <section>
-          <h2 className="section-title"><span className="live-dot" /> Teaching now</h2>
+          <h2 className="section-title">Teaching now</h2>
           <LessonCard lesson={current} show={['groups', 'venue']} />
         </section>
       )}
@@ -95,7 +95,7 @@ export function LecturerDetail() {
           {classes.map((g) => {
             const ls = list.filter((l) => l.groups.includes(g))
             return (
-              <section key={g} className="glass card-pad">
+              <section key={g} className="card card-pad">
                 <h2 className="section-title">
                   <a href={`#/classes/${slug(g)}`}>{g}</a> <span className="count">{ls.length} lessons</span>
                 </h2>

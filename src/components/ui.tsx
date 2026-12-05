@@ -36,13 +36,10 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
   )
 }
 
-export function Stat({ value, label, tone, icon }: { value: ReactNode; label: string; tone?: 'green' | 'blue' | 'gray' | 'orange'; icon?: ReactNode }) {
+export function Stat({ value, label, tone }: { value: ReactNode; label: string; tone?: 'green' | 'blue' | 'gray' | 'orange'; icon?: ReactNode }) {
   return (
-    <div className={`stat glass tone-${tone ?? 'gray'}`}>
-      <div className="stat-top">
-        {icon && <span className="stat-icon">{icon}</span>}
-        <span className="stat-value">{value}</span>
-      </div>
+    <div className={`stat ${tone === 'green' ? 'stat-live' : ''}`}>
+      <span className="stat-value">{value}</span>
       <span className="stat-label">{label}</span>
     </div>
   )
@@ -64,7 +61,7 @@ export function ListRow({ to, leading, title, detail, trailing }: { to: string; 
 
 export function Empty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
-    <div className="empty glass">
+    <div className="empty">
       <span className="empty-icon">{icon}</span>
       <h3>{title}</h3>
       {children && <div className="empty-body">{children}</div>}

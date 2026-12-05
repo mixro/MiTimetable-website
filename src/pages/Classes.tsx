@@ -27,7 +27,7 @@ export function Classes() {
             <h2 className="section-title">
               {level} <span className="count">{list.length}</span>
             </h2>
-            <div className="list glass">
+            <div className="list card">
               {list.map((g) => {
                 const ls = lessonsByGroup.get(g.code) ?? []
                 const on = ls.find((l) => statusOf(l, now) === 'ongoing')
@@ -35,10 +35,10 @@ export function Classes() {
                   <ListRow
                     key={g.code}
                     to={`/classes/${slug(g.code)}`}
-                    leading={<span className="avatar avatar-square">{g.programme.slice(0, 4)}</span>}
+                    leading={<span className="tag">{g.programme.slice(0, 4)}</span>}
                     title={g.code}
                     detail={`${g.programmeName}${g.intake ? ` · intake ${g.intake}` : ''}${g.stream ? ` · stream ${g.stream}` : ''}`}
-                    trailing={on ? <span className="badge badge-live"><i />In class</span> : <span className="muted small">{ls.length} lessons</span>}
+                    trailing={on ? <span className="live-label"><i />In class</span> : <span className="muted small">{ls.length} lessons</span>}
                   />
                 )
               })}
@@ -73,7 +73,7 @@ export function ClassDetail() {
         <div className="spotlight-row">
           {current && (
             <div>
-              <h2 className="section-title"><span className="live-dot" /> Now</h2>
+              <h2 className="section-title">Now</h2>
               <LessonCard lesson={current} show={['lecturer', 'venue']} />
             </div>
           )}

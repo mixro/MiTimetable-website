@@ -4,7 +4,7 @@ import { DAYS, fmt, slug, venueLabel, type Day, type Lesson } from '../lib/data'
 import { statusOf, useClock } from '../lib/clock'
 import { deptTone, LessonCard } from './LessonCard'
 import { Empty, Segmented } from './ui'
-import { IconCheck, IconSparkle } from './Icons'
+import { IconSparkle } from './Icons'
 
 const START = 7 * 60
 const END = 21 * 60
@@ -39,7 +39,7 @@ export function WeekGrid({ lessons, subtitle }: { lessons: Lesson[]; subtitle: (
     flush()
   }
   return (
-    <div className="week glass" role="table" aria-label="Weekly timetable">
+    <div className="week card" role="table" aria-label="Weekly timetable">
       <div className="week-head" role="row">
         <span />
         {DAYS.map((d) => (
@@ -126,9 +126,9 @@ export function DayPlan({ lessons, show }: { lessons: Lesson[]; show?: ('groups'
         .map((g) => (
           <div key={g.key} className="lesson-group">
             <h2 className="section-title">
-              {g.key === 'completed' && <IconCheck size={18} />} {g.title} <span className="count">{g.items.length}</span>
+              {g.title} <span className="count">{g.items.length}</span>
             </h2>
-            <div className="lesson-list">
+            <div className="rows">
               {g.items.map((l) => (
                 <LessonCard key={l.id} lesson={l} show={show} compact={g.key === 'completed'} />
               ))}

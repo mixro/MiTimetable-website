@@ -3,7 +3,7 @@ import { DAYS, LEVELS, departments, fmt, groupByCode, lessons, type Day } from '
 import { statusOf, useClock } from '../lib/clock'
 import { LessonCard } from '../components/LessonCard'
 import { Empty, PageHeader, Segmented, Stat } from '../components/ui'
-import { IconCheck, IconLive, IconNow, IconSparkle, IconUpcoming } from '../components/Icons'
+import { IconNow, IconSparkle } from '../components/Icons'
 
 type LevelFilter = 'all' | (typeof LEVELS)[number]
 
@@ -33,9 +33,12 @@ export default function Now() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow={live ? <><span className="live-dot" /> Live · {now.weekday}, {dateLabel}</> : <>Preview · {now.weekday}</>}
-        title={<span className="clock">{fmt(now.minutes)}</span>}
-        subtitle="Everything happening across campus right now, East Africa Time."
+        eyebrow={live ? `${dateLabel} · East Africa Time` : 'Preview mode'}
+        title={
+          <>
+            {now.weekday} <span className="clock">{fmt(now.minutes)}</span>
+          </>
+        }
         actions={<TimeTravel />}
       />
 
@@ -56,18 +59,18 @@ export default function Now() {
       {now.day && (
         <>
           {!live && (
-            <div className="preview-bar glass">
-              <IconNow size={18} /> Previewing {now.day} at {fmt(now.minutes)}
+            <div className="preview-bar">
+              Showing the timetable as it would be on {now.day} at {fmt(now.minutes)}.
               <button className="btn btn-small" onClick={goLive}>
                 Back to live
               </button>
             </div>
           )}
           <div className="stats">
-            <Stat tone="green" icon={<IconLive size={18} />} value={ongoing.length} label="Ongoing now" />
-            <Stat tone="blue" icon={<IconUpcoming size={18} />} value={upcoming.length} label="Upcoming today" />
-            <Stat tone="gray" icon={<IconCheck size={18} />} value={done.length} label="Completed today" />
-            <Stat tone="orange" icon={<IconNow size={18} />} value={nextStart != null ? fmt(nextStart) : '—'} label="Next start" />
+            <Stat tone="green" value={ongoing.length} label="In progress" />
+            <Stat value={upcoming.length} label="Still to come today" />
+            <Stat value={done.length} label="Finished today" />
+            <Stat value={nextStart != null ? fmt(nextStart) : '—'} label="Next start time" />
           </div>
 
           <div className="filters">
@@ -86,7 +89,7 @@ export default function Now() {
             <div className="chips" role="group" aria-label="Department">
               {['all', ...departments].map((d) => (
                 <button key={d} className={`chip-btn ${dept === d ? 'active' : ''}`} onClick={() => setDept(d)}>
-                  {d === 'all' ? 'All departments' : d}
+                  {d === 'all' ? 'All' : d}
                 </button>
               ))}
             </div>
@@ -94,10 +97,10 @@ export default function Now() {
 
           <section>
             <h2 className="section-title">
-              <span className="live-dot" /> Ongoing <span className="count">{ongoing.length}</span>
+              Happening now <span className="count">{ongoing.length}</span>
             </h2>
             {ongoing.length ? (
-              <div className="lesson-grid">
+              <div className="rows">
                 {ongoing.map((l) => (
                   <LessonCard key={l.id} lesson={l} />
                 ))}
@@ -109,16 +112,16 @@ export default function Now() {
 
           <section>
             <h2 className="section-title">
-              Up next <span className="count">{upcoming.length}</span>
+              Later today <span className="count">{upcoming.length}</span>
             </h2>
             {upcoming.length ? (
               <>
-                <div className="lesson-grid">
-                  {(showAllNext ? upcoming : upcoming.slice(0, 9)).map((l) => (
+                <div className="rows">
+                  {(showAllNext ? upcoming : upcoming.slice(0, 12)).map((l) => (
                     <LessonCard key={l.id} lesson={l} />
                   ))}
                 </div>
-                {upcoming.length > 9 && (
+                {upcoming.length > 12 && (
                   <button className="btn btn-ghost more" onClick={() => setShowAllNext((v) => !v)}>
                     {showAllNext ? 'Show fewer' : `Show all ${upcoming.length} upcoming lessons`}
                   </button>
@@ -131,7 +134,7 @@ export default function Now() {
 
           <section>
             <h2 className="section-title">
-              <IconCheck size={18} /> Completed <span className="count">{done.length}</span>
+              Earlier today <span className="count">{done.length}</span>
             </h2>
             {done.length ? (
               <>
@@ -139,7 +142,7 @@ export default function Now() {
                   {showDone ? 'Hide completed lessons' : `Show ${done.length} completed lessons`}
                 </button>
                 {showDone && (
-                  <div className="lesson-grid">
+                  <div className="rows">
                     {done.map((l) => (
                       <LessonCard key={l.id} lesson={l} compact />
                     ))}

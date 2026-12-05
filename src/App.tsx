@@ -80,11 +80,6 @@ function Shell() {
   }, [navigate])
   return (
     <>
-      <div className="backdrop" aria-hidden="true">
-        <span className="blob b1" />
-        <span className="blob b2" />
-        <span className="blob b3" />
-      </div>
       <header className="topbar glass-bar">
         <div className="topbar-inner">
           <NavLink to="/" className="brand" aria-label="MiTimetable home">
