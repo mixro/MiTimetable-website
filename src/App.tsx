@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { HashRouter, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import { ClockProvider } from './lib/clock'
+import { ClockProvider, useClock } from './lib/clock'
+import { fmt } from './lib/data'
+import { Segmented } from './components/ui'
 import { ThemeProvider, useTheme, type ThemePref } from './lib/theme'
 import { IconAuto, IconClasses, IconInfo, IconLecturer, IconMoon, IconNow, IconSearch, IconSun, IconVenue, Logo } from './components/Icons'
 import Now from './pages/Now'
@@ -61,6 +63,33 @@ function ThemeMenu() {
   )
 }
 
+function SidebarClock() {
+  const { now, live, goLive } = useClock()
+  return (
+    <div className="sidebar-clock">
+      <span className="sidebar-clock-day">{live ? now.weekday : `Preview · ${now.weekday}`}</span>
+      <span className="sidebar-clock-time">{fmt(now.minutes)}</span>
+      {live ? <span className="sidebar-clock-note">East Africa Time</span> : <button className="link-btn" onClick={goLive}>Back to live</button>}
+    </div>
+  )
+}
+
+function ThemeSwitch() {
+  const { pref, setPref } = useTheme()
+  return (
+    <Segmented<ThemePref>
+      label="Appearance"
+      value={pref}
+      onChange={setPref}
+      options={[
+        { value: 'system', label: <><IconAuto size={15} /><span className="sr-only">Automatic</span></> },
+        { value: 'light', label: <><IconSun size={15} /><span className="sr-only">Light</span></> },
+        { value: 'dark', label: <><IconMoon size={15} /><span className="sr-only">Dark</span></> },
+      ]}
+    />
+  )
+}
+
 function Shell() {
   const loc = useLocation()
   const navigate = useNavigate()
@@ -79,30 +108,46 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [navigate])
   return (
-    <>
-      <header className="topbar glass-bar">
-        <div className="topbar-inner">
-          <NavLink to="/" className="brand" aria-label="MiTimetable home">
-            <Logo size={28} />
-            <span>MiTimetable</span>
+    <div className="app">
+      <aside className="sidebar" aria-label="Sidebar">
+        <NavLink to="/" className="brand" aria-label="MiTimetable home">
+          <Logo size={26} />
+          <span>MiTimetable</span>
+        </NavLink>
+        <NavLink to="/search" className="sidebar-search">
+          <IconSearch size={15} />
+          <span>Search</span>
+          <kbd>⌘K</kbd>
+        </NavLink>
+        <nav className="sidebar-nav" aria-label="Main">
+          <p className="sidebar-heading">Timetable</p>
+          {NAV.filter((n) => n.to !== '/search').map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end}>
+              <Icon size={18} />
+              {label}
+            </NavLink>
+          ))}
+          <p className="sidebar-heading">More</p>
+          <NavLink to="/about">
+            <IconInfo size={18} />
+            About
           </NavLink>
-          <nav className="topnav" aria-label="Main">
-            {NAV.map(({ to, label, end }) => (
-              <NavLink key={to} to={to} end={end}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="topbar-actions">
-            <NavLink to="/search" className="icon-btn search-shortcut" aria-label="Search (Ctrl+K)">
-              <IconSearch size={19} />
-              <kbd>⌘K</kbd>
-            </NavLink>
-            <ThemeMenu />
-            <NavLink to="/about" className="icon-btn" aria-label="About">
-              <IconInfo size={19} />
-            </NavLink>
-          </div>
+        </nav>
+        <div className="sidebar-foot">
+          <SidebarClock />
+          <ThemeSwitch />
+        </div>
+      </aside>
+      <header className="topbar glass-bar">
+        <NavLink to="/" className="brand" aria-label="MiTimetable home">
+          <Logo size={24} />
+          <span>MiTimetable</span>
+        </NavLink>
+        <div className="topbar-actions">
+          <ThemeMenu />
+          <NavLink to="/about" className="icon-btn" aria-label="About">
+            <IconInfo size={19} />
+          </NavLink>
         </div>
       </header>
       <main>
@@ -119,7 +164,7 @@ function Shell() {
           <Route path="*" element={<Now />} />
         </Routes>
         <footer className="footer">
-          <Logo size={18} /> MiTimetable · Teaching Timetable 2026-2027, Semester I · Preview data, confirm against the official PDF
+          <span>Teaching Timetable 2026–2027, Semester I</span><span>Preview data. Confirm against the official PDF.</span>
         </footer>
       </main>
       <nav className="tabbar glass-bar" aria-label="Main">
@@ -130,7 +175,7 @@ function Shell() {
           </NavLink>
         ))}
       </nav>
-    </>
+    </div>
   )
 }
 

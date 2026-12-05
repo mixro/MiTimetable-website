@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react'
+import { useId, type SVGProps } from 'react'
 
 // MiTimetable icon set: 24px grid, 1.75 stroke, rounded caps, drawn for this app.
 type P = SVGProps<SVGSVGElement> & { size?: number }
@@ -148,16 +148,18 @@ export const IconSparkle = (p: P) => (
 )
 
 export function Logo({ size = 30 }: { size?: number }) {
+  // A unique gradient id per instance: a shared id breaks when the first copy is hidden.
+  const gid = `mi-logo-${useId().replace(/:/g, '')}`
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <linearGradient id="mi-logo-g" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#5AC8FA" />
           <stop offset="0.55" stopColor="#007AFF" />
           <stop offset="1" stopColor="#5856D6" />
         </linearGradient>
       </defs>
-      <rect width="64" height="64" rx="14.5" fill="url(#mi-logo-g)" />
+      <rect width="64" height="64" rx="14.5" fill={`url(#${gid})`} />
       <rect x="13" y="15" width="38" height="36" rx="8" fill="#fff" fillOpacity="0.96" />
       <rect x="13" y="22" width="38" height="3" fill="#007AFF" fillOpacity="0.18" />
       <rect x="22" y="10" width="4" height="9" rx="2" fill="#fff" />

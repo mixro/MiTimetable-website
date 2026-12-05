@@ -33,10 +33,11 @@ export default function Now() {
   return (
     <div className="page">
       <PageHeader
-        eyebrow={live ? `${dateLabel} · East Africa Time` : 'Preview mode'}
-        title={
+        eyebrow={<span className="eyebrow-now">{live ? `${now.weekday}, ${dateLabel}` : `Preview · ${now.weekday}`}</span>}
+        title="Today"
+        subtitle={
           <>
-            {now.weekday} <span className="clock">{fmt(now.minutes)}</span>
+            <span className="clock">{fmt(now.minutes)}</span> East Africa Time
           </>
         }
         actions={<TimeTravel />}
