@@ -4,13 +4,14 @@ import { ClockProvider, useClock } from './lib/clock'
 import { fmt } from './lib/data'
 import { Segmented } from './components/ui'
 import { ThemeProvider, useTheme, type ThemePref } from './lib/theme'
-import { IconAuto, IconBack, IconChevron, IconClasses, IconInfo, IconLecturer, IconMoon, IconNow, IconSearch, IconSun, IconVenue, Logo } from './components/Icons'
+import { IconAuto, IconBack, IconChevron, IconClasses, IconInfo, IconLecturer, IconMoon, IconNotice, IconNow, IconSearch, IconSun, IconVenue, Logo } from './components/Icons'
 import Now from './pages/Now'
 import { ClassDetail, Classes } from './pages/Classes'
 import { LecturerDetail, Lecturers } from './pages/Lecturers'
 import { VenueDetail, Venues } from './pages/Venues'
 import Search from './pages/Search'
 import About from './pages/About'
+import { CourseNoticesPage, Notices } from './pages/Notices'
 
 const NAV = [
   { to: '/', label: 'Now', icon: IconNow, end: true },
@@ -66,6 +67,7 @@ const GROUPS = [
     items: [
       { to: '/', label: 'Today', icon: IconNow, end: true },
       { to: '/search', label: 'Search', icon: IconSearch, end: false },
+      { to: '/notices', label: 'Notices', icon: IconNotice, end: false },
     ],
   },
   {
@@ -140,6 +142,9 @@ function Shell() {
         </NavLink>
         <div className="topbar-actions">
           <ThemeCycle />
+          <NavLink to="/notices" className="round-btn" aria-label="Notices">
+            <IconNotice size={18} />
+          </NavLink>
           <NavLink to="/about" className="round-btn" aria-label="About">
             <IconInfo size={18} />
           </NavLink>
@@ -154,6 +159,8 @@ function Shell() {
           <Route path="/lecturers/:name" element={<LecturerDetail />} />
           <Route path="/venues" element={<Venues />} />
           <Route path="/venues/:code" element={<VenueDetail />} />
+          <Route path="/notices" element={<Notices />} />
+          <Route path="/notices/:code" element={<CourseNoticesPage />} />
           <Route path="/search" element={<Search />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<Now />} />

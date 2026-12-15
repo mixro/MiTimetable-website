@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { fmt, slug, venueLabel, type Lesson } from '../lib/data'
 import { progressOf, relative, statusOf, useClock } from '../lib/clock'
 import { IconLecturer, IconUsers, IconVenue } from './Icons'
+import { NoticesLink } from './NoticesLink'
 
 const DEPT_TONE: Record<string, string> = { CIVIL: 'orange', EE: 'yellow', ETE: 'purple', CS: 'blue', GS: 'teal', LS: 'green', Mech: 'red' }
 
@@ -30,6 +31,7 @@ export function LessonCard({ lesson, show = ['venue', 'lecturer', 'groups'], com
           {lesson.dept && ` · ${lesson.dept}`}
         </p>
         {!compact && (
+          <>
           <ul className="ev-facts">
             {show.map((f) => (
               <li key={f}>
@@ -71,6 +73,8 @@ export function LessonCard({ lesson, show = ['venue', 'lecturer', 'groups'], com
               </li>
             ))}
           </ul>
+          <NoticesLink code={lesson.code} className="ev-notices" />
+          </>
         )}
       </div>
       <div className="ev-side">

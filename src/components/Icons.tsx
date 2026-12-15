@@ -147,6 +147,19 @@ export const IconSparkle = (p: P) => (
   </svg>
 )
 
+export const IconNotice = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 3.5V8h4.5M9 12.5h6M9 16h4" />
+  </svg>
+)
+
+export const IconDownload = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+  </svg>
+)
+
 export function Logo({ size = 30 }: { size?: number }) {
   // A unique gradient id per instance: a shared id breaks when the first copy is hidden.
   const gid = `mi-logo-${useId().replace(/:/g, '')}`

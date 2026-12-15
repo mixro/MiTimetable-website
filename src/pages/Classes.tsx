@@ -6,6 +6,8 @@ import { ClassBadge, Empty, ListRow, PageHeader, SearchField, Segmented } from '
 import { DayPlan, WeekGrid } from '../components/Week'
 import { LessonCard } from '../components/LessonCard'
 import { IconChevron, IconClasses, IconSearch } from '../components/Icons'
+import { noticesByCourse } from '../data/notices'
+import { NoticeRow } from './Notices'
 
 const CLOSED_KEY = 'mitimetable-closed-levels'
 
@@ -116,6 +118,7 @@ export function ClassDetail() {
   const current = list.find((l) => statusOf(l, now) === 'ongoing')
   const next = list.find((l) => statusOf(l, now) === 'upcoming')
   const courses = new Set(list.map((l) => l.code))
+  const courseNotices = [...courses].flatMap((c) => noticesByCourse.get(c) ?? [])
   return (
     <div className="page">
       <PageHeader
@@ -145,6 +148,16 @@ export function ClassDetail() {
         <WeekGrid lessons={list} subtitle={(l) => [venueLabel(l.venue), l.lecturers.join(', ')].filter(Boolean).join(' · ')} />
       ) : (
         <DayPlan lessons={list} show={['lecturer', 'venue']} />
+      )}
+      {courseNotices.length > 0 && (
+        <section className="class-notices">
+          <h2 className="section-title">Notices</h2>
+          <div className="list card">
+            {courseNotices.map((n) => (
+              <NoticeRow key={n.file} notice={n} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   )

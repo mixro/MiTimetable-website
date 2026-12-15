@@ -2020,3 +2020,81 @@ a.tile:hover {
     display: none;
   }
 }
+
+/* ---------- Notices ---------- */
+.notice-course {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.notice-course .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.notice-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+  flex: none;
+}
+.notice-row {
+  align-items: flex-start;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+.notice-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+.notice-open {
+  color: inherit;
+  gap: 2px;
+}
+.notice-open:hover {
+  text-decoration: none;
+}
+.notice-open:hover .list-title {
+  color: var(--accent);
+}
+.notice-summary {
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+.notice-row .list-detail {
+  white-space: normal;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.notice-download {
+  align-self: center;
+}
+.notices-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+.notices-link:hover {
+  text-decoration: none;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.ev-notices {
+  margin-top: 6px;
+}
+.class-notices {
+  margin-top: 24px;
+}
